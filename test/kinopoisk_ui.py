@@ -1,32 +1,23 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-import csv
 import allure
+import json
 
 
 class Kinopoisk_ui:
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, 20)
+        self.wait = WebDriverWait(driver, 25)
 
-        with open("test_info.csv") as file:
-            test_info = csv.DictReader(file)
-            for var in test_info:
-                self.url_ui = var["url_ui"]
+        with open("config.json", "r") as file:
+            url = json.load(file)
+        self.url_ui = url["url_ui"]
 
     @allure.step("Открыть сайт https://www.kinopoisk.ru/")
     def open(self):
         """Функция открывает сайт"""
         self.driver.get(self.url_ui)
-
-    @allure.step("Закрыть рекламу")
-    def close_marketing(self):
-        """Функция закрывает рекламу, появляющуюся при открытии сайта"""
-        if self.wait.until(EC.visibility_of_element_located((
-                By.CLASS_NAME, "ReactModal__Content"))):
-            self.driver.find_element(
-                    By.CLASS_NAME, "styles_root__mwAP6").click()
 
     @allure.step("Ввести в строку поиска название фильма: {name_movie}")
     def movie_search(self, name_movie: str):
@@ -41,9 +32,9 @@ class Kinopoisk_ui:
         self.driver.find_element(
             By.CSS_SELECTOR, "[data-tid='f49ca51f']").click()
 
-    @allure.step("Поиск предполагаемых значений в 'Скорее всего, вы ищете:'"
-                 "(название фильма: {name_movie},"
-                 "имя и фамилия режиссера фильма: {director_name_surname})")
+    @allure.step("Поиск предполагаемых значений в 'Скорее всего, вы ищете:' "
+                 "(название фильма: {name_movie}, "
+                 "режиссер фильма: {director_name_surname})")
     def search_result(self, name_movie: str, director_name_surname: str):
         """
         Функция ищет в разделе 'Скорее всего, вы ищете:' указанные

@@ -1,16 +1,15 @@
 import requests
 import json
-import csv
 import allure
+from decouple import config
 
 
 class Kinopoisk_api:
     def __init__(self):
-        with open("test_info.csv") as file:
-            test_info = csv.DictReader(file)
-            for var in test_info:
-                self.base_url = var["base_url_api"]
-                self.token = var["token"]
+        with open("config.json", "r") as file:
+            base_url = json.load(file)
+        self.base_url = base_url["base_url_api"]
+        self.token = config("X-API-KEY")
 
     @allure.step("Поиск фильма по ID: {id_movie}")
     def id_search(self, id_movie: int) -> str:
